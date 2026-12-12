@@ -1,5 +1,5 @@
 ---
-name: Rosette
+name: Constantes
 description: Poste de révision ECOS privé, tracé comme une feuille de surveillance, en rose.
 colors:
   rail: "#5B1340"
@@ -174,7 +174,7 @@ components:
     rounded: "{rounded.mark}"
 ---
 
-# Design System: Rosette
+# Design System: Constantes
 
 ## Overview
 
@@ -300,7 +300,7 @@ Coins doux et constants : 10px pour les feuilles, volets, cartes de jour et item
 - **Error:** texte rouge difficile sous le champ.
 
 ### Navigation
-- **Rail:** fond framboise profond ; marque « Rosette » 20px 700 avec icône rosette ; champ « Aller à une SDD » (fond framboise moyen, devient blanc avec contour encre du jour au focus, touche `/` affichée) ; items à icône 18px, 9px × 12px.
+- **Rail:** fond framboise profond ; marque « Constantes » 20px 700 avec icône pouls ; champ « Aller à une SDD » (fond framboise moyen, devient blanc avec contour encre du jour au focus, touche `/` affichée) ; items à icône 18px, 9px × 12px.
 - **States:** survol framboise moyen ; actif en pastille blanche, texte framboise, 700.
 - **Pied:** ligne « Sauvegardé il y a … » en rose éteint 13px, qui passe en blanc 700 au-delà de 7 jours ou si jamais sauvegardé ; boutons Sauvegarder / Restaurer en contour framboise moyen.
 - **Mobile (≤ 760px):** bandeau en tête, items en rangée qui passe à la ligne.
