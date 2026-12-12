@@ -100,3 +100,13 @@ class MergeTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class IcapUrlFix(unittest.TestCase):
+    def test_lien_mort_de_la_page_icap_corrige_id_conserve(self):
+        page = ('<a href="https://myvideo.univ-lyon1.fr/videos/35-mesure-dun-index-de-presssion-systolique-a-la-cheville/">'
+                'Vidéo 35 : Prise d’IPS</a>')
+        g = parse_icap(page)[0]
+        self.assertEqual(g["url"], "https://myvideo.univ-lyon1.fr/videos/35-mesure-dun-index-de-pression-systolique-a-la-cheville/")
+        self.assertEqual(g["id"], "35-mesure-dun-index-de-presssion-systolique-a-la-cheville")
+

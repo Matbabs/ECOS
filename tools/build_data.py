@@ -169,6 +169,13 @@ def fetch_title(fid, cache):
     return title
 
 
+# Liens morts publiés tels quels sur la page ICAP (faute de frappe dans l'adresse) → adresse vérifiée.
+ICAP_URL_FIXES = {
+    "https://myvideo.univ-lyon1.fr/videos/35-mesure-dun-index-de-presssion-systolique-a-la-cheville/":
+        "https://myvideo.univ-lyon1.fr/videos/35-mesure-dun-index-de-pression-systolique-a-la-cheville/",
+}
+
+
 def parse_icap(page):
     out = {}
     for href, slug, text in re.findall(
@@ -178,7 +185,7 @@ def parse_icap(page):
         titre = re.sub(r"^Vidéo\s*\d+\s*:\s*", "", _html.unescape(text).strip())
         if not titre:
             titre = (m.group(2) if m else slug).replace("-", " ").capitalize()
-        out.setdefault(slug, {"id": slug, "n": n, "titre": titre, "url": href})
+        out.setdefault(slug, {"id": slug, "n": n, "titre": titre, "url": ICAP_URL_FIXES.get(href, href)})
     return sorted(out.values(), key=lambda g: g["n"])
 
 
