@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ECOS — révisions</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>ECOS</h1>
+    <nav id="tabs">
+      <a href="#sdd">SDD</a>
+      <a href="#agenda">Agenda</a>
+      <a href="#progression">Progression</a>
+      <a href="#fiches">Fiches</a>
+      <a href="#gestes">Gestes</a>
+      <a href="#ccb">Annales CCB</a>
+    </nav>
+    <div class="backup">
+      <button type="button" data-action="export">Sauvegarder</button>
+      <label class="button">Restaurer<input type="file" accept=".json,application/json" data-action="import" hidden></label>
+    </div>
+  </header>
+  <main id="app"></main>
+  <script src="data.js"></script>
+  <script src="logic.js"></script>
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
