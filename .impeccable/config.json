@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-reseau.html"
+        ],
+        "createdAt": "2026-12-12T21:21:05.329Z",
+        "reason": "agent: rejected decision-page sketch (user picked Pancarte), not shipped"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/model-pick.html"
+        ],
+        "createdAt": "2026-12-12T21:33:43.522Z",
+        "reason": "agent: rejected decision-page sketch (user picked Pancarte), not shipped"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-reseau.html"
+        ],
+        "createdAt": "2026-12-12T21:33:43.531Z",
+        "reason": "agent: rejected decision-page sketch (user picked Pancarte), not shipped"
+      }
+    ]
+  }
+}

@@ -13,8 +13,7 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const fmt = iso => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
-  const pastille = st => `<span class="dot ${st}" title="${STATUTS[st]}"></span>`;
-  const link = l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`;
+  const link = l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg>${esc(l.label)}</a></li>`;
   const options = (list, sel, empty) => `<option value="">${empty}</option>` +
     list.map(v => `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(v)}</option>`).join('');
   // En cas d'échec (stockage plein), on prévient et on revient au dernier état enregistré.
@@ -47,8 +46,108 @@
     return out.join('');
   }
 
-  // --- onglet SDD --------------------------------------------------------------
-  function viewSdd() {
+  // --- éléments communs --------------------------------------------------------
+  const icon = name => `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  const badge = st => `<span class="badge"><span class="dot ${st}"></span>${st === 'jamais' ? 'jamais faite' : STATUTS[st].toLowerCase()}</span>`;
+  const head = (title, sub, aside = '') => `<header class="page-head"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${aside}</header>`;
+  const fmtLong = iso => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const passagesOf = n => (state.sdd[n] || { passages: [] }).passages;
+  const plural = (k, w) => `${k} ${w}${k > 1 ? 's' : ''}`;
+  const days14 = t => Array.from({ length: 14 }, (_, i) => L.addDays(t, i - 13));
+  const srcLine = s => {
+    const nat = s.sources.medecins.length + s.sources.etudiants.length;
+    return [s.sources.crepe.length && `CREPE ${s.sources.crepe.length}`, nat && `National ${nat}`].filter(Boolean).join(' · ') || 'aucun entraînement';
+  };
+  function statusStrip() {
+    const st = L.stats(D, state), total = D.sdd.length;
+    const passages = D.sdd.reduce((a, s) => a + passagesOf(s.n).length, 0);
+    const rouges = D.sdd.filter(s => L.statut(state.sdd[s.n]) === 'difficile').length;
+    const vus = D.gestes.filter(g => state.gestes[g.id]).length;
+    return `<div class="status">
+      <div>${icon('check-circle')}<b>${total - st.jamais}</b><span>/ ${total} SDD faites</span></div>
+      <div>${icon('pulse')}<b>${passages}</b><span>${passages > 1 ? 'passages' : 'passage'} au total</span></div>
+      <div>${icon('flag')}<b>${rouges}</b><span>en rouge à revoir</span></div>
+      <div>${icon('video')}<b>${vus}</b><span>/ ${D.gestes.length} gestes vus</span></div></div>`;
+  }
+  // SDD rouges, la plus anciennement travaillée d'abord : ce qu'il faut reprendre.
+  function aReprendre(k) {
+    const last = n => passagesOf(n).at(-1) || '';
+    const list = D.sdd.filter(s => L.statut(state.sdd[s.n]) === 'difficile').sort((a, b) => last(a.n).localeCompare(last(b.n))).slice(0, k);
+    return `<section class="panel"><div class="panel-head"><h2>${icon('flag')}À reprendre</h2><span class="count">SDD en rouge</span></div>
+      ${list.length ? `<ul class="mini">${list.map(s => `<li><a href="#sdd/${s.n}"><b>${s.n}</b><span>${esc(s.intitule)}</span>
+        <small>${passagesOf(s.n).length ? 'dernier passage ' + fmt(last(s.n)) : ''}</small></a></li>`).join('')}</ul>`
+        : '<p class="empty">Aucune SDD en rouge. Les SDD notées « difficile » apparaîtront ici.</p>'}</section>`;
+  }
+  // Une ligne de pancarte : 14 colonnes-jours, un point par passage, les points reliés à l'encre.
+  function trackCells(n, days, t, planned) {
+    const counts = {}; passagesOf(n).forEach(d => { counts[d] = (counts[d] || 0) + 1; });
+    const idx = days.map((d, i) => counts[d] ? i : -1).filter(i => i >= 0);
+    const cells = days.map(d => `<i class="${d === t ? 'col-today' : ''}">${counts[d] ? `<span class="pt"${counts[d] > 1 ? ` data-k="${counts[d]}"` : ''} title="${fmt(d)}"></span>`
+      : d === t && planned ? '<span class="plan-mark" title="Prévue aujourd’hui"></span>' : ''}</i>`).join('');
+    const line = idx.length > 1 ? `<svg class="ink" viewBox="0 0 14 1" preserveAspectRatio="none" aria-hidden="true"><polyline points="${idx.map(i => `${i + .5},.5`).join(' ')}"/></svg>` : '';
+    return `<div class="track">${cells}${line}</div>`;
+  }
+  const dayHead = (days, t) => `<div class="track">${days.map(d => {
+    const dt = new Date(d + 'T12:00:00');
+    return `<i class="${d === t ? 'col-today' : ''}"><small>${dt.toLocaleDateString('fr-FR', { weekday: 'narrow' })}</small>${dt.getDate()}</i>`;
+  }).join('')}</div>`;
+
+  // --- Aujourd'hui : plan du jour + pancarte -------------------------------------
+  function viewToday() {
+    const t = today(), a = state.agenda, items = a.jours[t] || [];
+    const faits = items.filter(x => x.fait).length;
+    const next = items.find(x => !x.fait);
+    const reste = a.examen && a.examen >= t ? Math.round((new Date(a.examen) - new Date(t)) / 864e5) : null;
+    const sub = [items.length ? `${plural(items.length, 'SDD prévue')} aujourd'hui` : 'Rien de prévu aujourd’hui',
+      reste !== null && `examen dans ${plural(reste, 'jour')}`].filter(Boolean).join(' · ');
+    const plan = items.length ? `<ul>${items.map(x => {
+      const s = BY_N.get(x.n), cls = x.fait ? 'done' : x === next ? 'next' : '';
+      return `<li class="${cls}"><input type="checkbox" ${x.fait ? 'checked' : ''} data-action="check" data-d="${t}" data-n="${x.n}" aria-label="SDD ${x.n} faite">
+        <a class="n" href="#sdd/${x.n}">${x.n}</a>
+        <div><a class="t" href="#sdd/${x.n}">${s ? esc(s.intitule) : 'SDD inconnue'}</a><span class="m">${s ? esc(s.matieres.join(' · ')) + ' · ' + srcLine(s) : ''}</span></div>
+        ${badge(L.statut(state.sdd[x.n]))}
+        ${x === next ? `<div class="go row"><a class="button primary-link" href="#sdd/${x.n}">${icon('play')}Ouvrir la SDD ${x.n}</a></div>` : ''}</li>`;
+    }).join('')}</ul>`
+      : `<div class="empty"><p>Aucune SDD planifiée pour aujourd’hui.</p><div class="row">
+          <button type="button" class="primary" data-action="autoplan">${icon('wand')}Remplir l’agenda</button>
+          <a class="button" href="#agenda">${icon('calendar')}Ouvrir l’agenda</a></div></div>`;
+    return `${head(fmtLong(t), sub)}
+      ${statusStrip()}
+      <div class="today">
+        <div class="stack">
+          <section class="panel">
+            <div class="panel-head"><h2>${icon('checks')}Plan du jour</h2><span class="count">${faits} / ${items.length} faites</span></div>
+            ${items.length && faits === items.length ? `<p class="bouclee">${icon('check-circle')}<span><b>Plan du jour bouclé.</b> ${faits} SDD sur ${items.length}, chacune comptée comme passage.</span></p>` : ''}
+            <div class="plan">${plan}</div>
+          </section>
+          ${aReprendre(6)}
+        </div>
+        <section class="panel">${pancarte(t)}</section>
+      </div>`;
+  }
+
+  // La pancarte : 14 jours en colonnes, une ligne par SDD travaillée ou prévue aujourd'hui.
+  function pancarte(t) {
+    const days = days14(t), first = days[0];
+    const planned = new Set((state.agenda.jours[t] || []).map(x => x.n));
+    const rows = D.sdd.map(s => ({ s, p: passagesOf(s.n).filter(d => d >= first && d <= t) }))
+      .filter(r => r.p.length || planned.has(r.s.n))
+      .sort((a, b) => (b.p[b.p.length - 1] || '').localeCompare(a.p[a.p.length - 1] || '') || a.s.n - b.s.n)
+      .slice(0, 24);
+    const body = rows.map(({ s }) => `<div class="pc-row"><a class="lab" href="#sdd/${s.n}"><b>${s.n}</b><span>${esc(s.intitule)}</span></a>
+        ${trackCells(s.n, days, t, planned.has(s.n))}<div class="end">${badge(L.statut(state.sdd[s.n]))}</div></div>`).join('');
+    return `<div class="panel-head"><h2>${icon('pulse')}Pancarte · 14 derniers jours</h2><span class="count">${rows.length} SDD</span></div>
+      <div class="pancarte"><div class="pc">
+        <div class="pc-row pc-head"><div class="lab">SDD</div>${dayHead(days, t)}<div class="end">Statut</div></div>
+        ${body || '<p class="empty">Tes passages des 14 derniers jours s’afficheront ici, un point par passage.</p>'}
+      </div></div>
+      <div class="legend"><span><i class="pt-s"></i>passage</span><span><i class="plan-mark"></i>prévue aujourd’hui</span>
+        ${['facile', 'moyen', 'difficile', 'jamais'].map(badge).join('')}</div>`;
+  }
+
+  // --- SDD : liste à gauche, SDD ouverte à droite ----------------------------------
+  function viewSdd(arg) {
+    const sel = arg ? Number(arg) : null;
     const q = norm(ui.q.trim());
     const rows = D.sdd.filter(s =>
       (!ui.matiere || s.matieres.includes(ui.matiere)) &&
@@ -56,158 +155,184 @@
       (!ui.statut || L.statut(state.sdd[s.n]) === ui.statut) &&
       (!q || String(s.n) === q || norm(s.intitule).includes(q)));
     const autres = ui.matiere && D.autresCrepe[ui.matiere];
-    return `
-      <div class="filters">
-        <select data-ui="matiere">${options(D.matieres, ui.matiere, 'Toutes les matières')}</select>
-        <select data-ui="famille">${options(D.familles, ui.famille, 'Toutes les familles')}</select>
-        <select data-ui="statut">${`<option value="">Tous les statuts</option>` +
-          Object.entries(STATUTS).map(([k, v]) => `<option value="${k}"${k === ui.statut ? ' selected' : ''}>${v}</option>`).join('')}</select>
-        <input type="search" data-ui="q" placeholder="Rechercher (n° ou intitulé)" value="${esc(ui.q)}">
-        <span class="count">${rows.length} SDD</span>
-      </div>
-      <ul class="sdd-list">${rows.map(s => {
-        const e = state.sdd[s.n], nb = e ? e.passages.length : 0;
-        const nat = s.sources.medecins.length + s.sources.etudiants.length;
-        const tr = [s.sources.crepe.length && `CREPE ${s.sources.crepe.length}`, nat && `Nat ${nat}`].filter(Boolean).join(' · ');
-        return `<li><a href="#sdd/${s.n}">${pastille(L.statut(e))}<span class="num">${s.n}</span>
-          <span class="title">${esc(s.intitule)}</span><span class="mat">${esc(s.matieres.join(' · '))}</span>
-          <span class="nb">${nb ? '×' + nb : '—'}</span><span class="src">${tr || '<em>aucun entraînement</em>'}</span></a></li>`;
-      }).join('')}</ul>
-      ${autres ? `<section class="card"><h3>Autres stations CREPE — ${esc(ui.matiere)}</h3>
-        <p class="hint">Stations de la page matière du tutorat, non rattachées à une SDD précise.</p>
-        <ul class="links">${autres.map(l => `<li>${link(l)}</li>`).join('')}</ul></section>` : ''}`;
+    return `<div class="split${sel ? ' has-detail' : ''}">
+      <section class="pane list-pane">
+        <div class="pane-head">
+          <div class="row between"><h1>Les 356 SDD</h1><span class="count">${rows.length} affichée${rows.length > 1 ? 's' : ''}</span></div>
+          <label class="search">${icon('search')}<input type="search" data-ui="q" placeholder="Filtrer : numéro ou intitulé" aria-label="Filtrer les SDD" value="${esc(ui.q)}"></label>
+          <div class="selects">
+            <select data-ui="matiere" aria-label="Matière">${options(D.matieres, ui.matiere, 'Matière : toutes')}</select>
+            <select data-ui="famille" aria-label="Famille">${options(D.familles, ui.famille, 'Famille : toutes')}</select>
+            <select data-ui="statut" aria-label="Statut">${`<option value="">Statut : tous</option>` +
+              Object.entries(STATUTS).map(([k, v]) => `<option value="${k}"${k === ui.statut ? ' selected' : ''}>${v}</option>`).join('')}</select>
+          </div>
+        </div>
+        <div class="pane-scroll" data-keep="sdd-list">
+          ${rows.length ? `<ul class="sdd-list">${rows.map(s => {
+            const nb = passagesOf(s.n).length;
+            return `<li><a href="#sdd/${s.n}"${s.n === sel ? ' class="on" aria-current="true"' : ''}><span class="n">${s.n}</span>
+              <span class="t">${esc(s.intitule)}<small>${esc(s.matieres.join(' · '))}</small></span>
+              ${badge(L.statut(state.sdd[s.n]))}<span class="nb">${nb ? '×' + nb : ''}</span></a></li>`;
+          }).join('')}</ul>` : '<p class="empty">Aucune SDD ne correspond à ces filtres.</p>'}
+          ${autres ? `<div class="autres"><h3>${icon('book')}Autres stations CREPE · ${esc(ui.matiere)}</h3><p class="hint">Stations de la page matière du tutorat, non rattachées à une SDD précise.</p>
+            <ul class="links">${autres.map(link).join('')}</ul></div>` : ''}
+        </div>
+        <p class="keys"><kbd>↑</kbd><kbd>↓</kbd> changer de SDD · <kbd>+</kbd> compter un passage · <kbd>/</kbd> aller à une SDD</p>
+      </section>
+      <section class="pane detail-pane" data-keep="sdd-detail">${sel ? sddDetail(sel) : sddEmpty()}</section>
+    </div>`;
   }
-
-  function viewSddDetail(n) {
+  function sddEmpty() {
+    const next = (state.agenda.jours[today()] || []).find(x => !x.fait);
+    return `<div class="empty big">${icon('rosette')}<p>Choisis une SDD dans la liste pour voir ses entraînements et compter tes passages.</p>
+      ${next ? `<a class="button primary-link" href="#sdd/${next.n}">${icon('play')}Ouvrir la prochaine du plan : SDD ${next.n}</a>` : ''}</div>`;
+  }
+  function sddDetail(n) {
     const s = BY_N.get(n);
-    if (!s) return `<p>SDD ${esc(n)} introuvable. <a href="#sdd">Retour à la liste</a></p>`;
+    if (!s) return `<div class="empty big"><p>Aucune SDD ne porte le numéro ${esc(n)}.</p></div>`;
     const e = state.sdd[n] || { passages: [], difficulte: null };
-    const st = L.statut(e);
     const groups = SOURCES.filter(([k]) => s.sources[k].length);
     const fiches = state.fiches.filter(f => f.sdd.includes(n));
-    return `
-      <p><a href="#sdd">← Toutes les SDD</a></p>
-      <h2>${pastille(st)} SDD ${n} — ${esc(s.intitule)}</h2>
-      <p class="meta">${esc(s.famille)} · ${esc(s.matieres.join(' · '))}</p>
-      <section class="card">
-        <h3>Progression</h3>
-        <div class="row">
-          <button type="button" class="primary" data-action="passage" data-n="${n}">+1 passage</button>
-          <button type="button" data-action="undo" data-n="${n}" ${e.passages.length ? '' : 'disabled'}>Annuler le dernier</button>
-          <span class="nb-big">${e.passages.length} passage${e.passages.length > 1 ? 's' : ''}</span>
-        </div>
-        <div class="row diff">Difficulté :
-          ${['facile', 'moyen', 'difficile'].map(d => `<button type="button" class="d ${d}${e.difficulte === d ? ' on' : ''}" data-action="diff" data-n="${n}" data-d="${d}">${STATUTS[d]}</button>`).join('')}
-        </div>
-        ${e.passages.length ? `<p class="hint">Passages : ${e.passages.map(fmt).join(', ')}</p>` : ''}
+    const t = today(), days = days14(t);
+    const older = e.passages.filter(d => d < days[0]).length;
+    return `<a class="back narrow-only" href="#sdd">${icon('back')}Toutes les SDD</a>
+      <header class="sdd-title"><span class="n">${n}</span><div><h2>${esc(s.intitule)}</h2>
+        <p>${esc(s.famille)} · ${esc(s.matieres.join(' · '))}</p></div></header>
+      <section class="suivi">
+        <div class="counter"><span class="big">${e.passages.length}</span><span class="muted">${e.passages.length > 1 ? 'passages' : 'passage'}</span>
+          <button type="button" class="primary" data-action="passage" data-n="${n}">${icon('plus')}1 passage<kbd>+</kbd></button>
+          <button type="button" class="icon" data-action="undo" data-n="${n}" title="Annuler le dernier passage" aria-label="Annuler le dernier passage" ${e.passages.length ? '' : 'disabled'}>${icon('undo')}</button></div>
+        <div class="seg" role="group" aria-label="Difficulté ressentie">${['facile', 'moyen', 'difficile'].map(d => `<button type="button" class="${d}${e.difficulte === d ? ' on' : ''}" aria-pressed="${e.difficulte === d}" data-action="diff" data-n="${n}" data-d="${d}"><span class="dot ${d}"></span>${STATUTS[d]}</button>`).join('')}</div>
+        <div class="curve pc"><div class="pc-row pc-head">${dayHead(days, t)}</div><div class="pc-row">${trackCells(n, days, t, false)}</div>
+          <p class="hint">${e.passages.length ? `Dernier passage ${fmt(e.passages.at(-1))}${older ? ` · ${older} avant ces 14 jours` : ''}` : 'Aucun passage pour l’instant.'}</p></div>
       </section>
-      <section class="card">
-        <h3>Entraînements</h3>
-        ${groups.length ? groups.map(([k, label]) => `<h4>${label}</h4><ul class="links">${s.sources[k].map(l => `<li>${link(l)}</li>`).join('')}</ul>`).join('')
-          : '<p class="hint">Aucun entraînement disponible pour cette SDD.</p>'}
+      <section><h3>${icon('book')}Entraînements <span class="count">${srcLine(s)}</span></h3>
+        ${groups.length ? `<div class="src-cols">${groups.map(([k, label]) => `<div><h4>${label}</h4><ul class="links">${s.sources[k].map(link).join('')}</ul></div>`).join('')}</div>`
+          : '<p class="muted">Aucun entraînement disponible pour cette SDD dans les sources. Tu peux lui rattacher une fiche perso.</p>'}
       </section>
-      <section class="card">
-        <h3>Mes fiches</h3>
-        ${fiches.length ? `<ul class="links">${fiches.map(f => `<li><a href="#fiches/${f.id}">${esc(f.titre)}</a></li>`).join('')}</ul>` : '<p class="hint">Aucune fiche rattachée.</p>'}
+      <section><h3>${icon('file')}Mes fiches</h3>
+        ${fiches.length ? `<ul class="links">${fiches.map(f => `<li><a href="#fiches/${esc(f.id)}">${icon('file')}${esc(f.titre)}</a></li>`).join('')}</ul>`
+          : `<p class="muted">Aucune fiche rattachée. Dans « Mes fiches », indique ${n} dans « SDD rattachées ».</p>`}
       </section>`;
   }
 
-  // --- Agenda ------------------------------------------------------------------
+  // --- Agenda : réglages à gauche, 14 jours sur toute la hauteur ---------------------
   function viewAgenda() {
     const a = state.agenda, t = today();
     const days = Array.from({ length: 14 }, (_, i) => L.addDays(ui.agendaStart, i));
-    return `
-      <div class="filters">
-        <label>SDD par jour <input type="number" min="0" max="50" value="${a.objectif}" data-action="objectif"></label>
-        <label>Date de l'examen <input type="date" value="${a.examen || ''}" data-action="examen"></label>
-        <button type="button" class="primary" data-action="autoplan">Remplir automatiquement</button>
-      </div>
-      <p class="hint">Remplit les jours vides à partir d'aujourd'hui : d'abord les SDD jamais faites, puis les rouges, les orange, les vertes. Les jours déjà remplis ne sont pas modifiés.</p>
-      <div class="row nav-days">
-        <button type="button" data-action="shift" data-k="-14">← 14 jours</button>
-        <button type="button" data-action="shift" data-k="0">Aujourd'hui</button>
-        <button type="button" data-action="shift" data-k="14">14 jours →</button>
-      </div>
+    const reste = a.examen && a.examen >= t ? Math.round((new Date(a.examen) - new Date(t)) / 864e5) : null;
+    return `<div class="agenda">
+      <aside class="pane agenda-side">
+        <h1>Agenda</h1>
+        <div class="row nav-days">
+          <button type="button" class="icon" data-action="shift" data-k="-14" aria-label="14 jours avant">${icon('back')}</button>
+          <button type="button" data-action="shift" data-k="0">Aujourd’hui</button>
+          <button type="button" class="icon" data-action="shift" data-k="14" aria-label="14 jours après">${icon('next')}</button>
+        </div>
+        <p class="count">${fmt(days[0])} – ${fmt(days[13])}</p>
+        <label>SDD par jour<input type="number" min="0" max="50" value="${a.objectif}" data-action="objectif"></label>
+        <label>Date de l’examen<input type="date" value="${a.examen || ''}" data-action="examen"></label>
+        ${reste !== null ? `<p class="countdown"><b>${reste}</b> jour${reste > 1 ? 's' : ''} avant l’examen</p>` : ''}
+        <div class="plan-actions">
+          <button type="button" class="primary" data-action="replan">${icon('wand')}Recharger selon ma progression</button>
+          <button type="button" data-action="autoplan">${icon('plus')}Remplir les jours vides</button>
+          <button type="button" class="danger" data-action="clear-agenda">${icon('trash')}Vider l’agenda</button>
+        </div>
+        <p class="hint">« Recharger » vide l’agenda à partir d’aujourd’hui puis le remplit à nouveau : SDD jamais faites d’abord, puis rouges, orange, et les vertes vues il y a le plus longtemps. Le passé et les SDD déjà cochées sont gardés.</p>
+        <p class="hint">Survole une SDD pour la déplacer ${icon('calendar')} ou la retirer ${icon('x')}.</p>
+      </aside>
       <div class="days">${days.map(d => {
         const items = a.jours[d] || [];
         return `<section class="day${d === t ? ' today' : ''}${d < t ? ' past' : ''}">
-          <h4>${fmt(d)} <span class="count">${items.filter(x => x.fait).length}/${items.length}</span></h4>
+          <header><b>${new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' })}</b><span class="count">${items.filter(x => x.fait).length}/${items.length}</span></header>
           <ul>${items.map((x, i) => {
             const s = BY_N.get(x.n);
-            return `<li><label><input type="checkbox" ${x.fait ? 'checked' : ''} data-action="check" data-d="${d}" data-n="${x.n}">
-              ${pastille(L.statut(state.sdd[x.n]))} <a href="#sdd/${x.n}">${x.n} ${s ? esc(s.intitule) : ''}</a></label>
-              <span class="tools"><input type="date" title="Déplacer au…" data-action="move" data-d="${d}" data-i="${i}">
-              <button type="button" class="x" title="Retirer" data-action="remove" data-d="${d}" data-i="${i}">×</button></span></li>`;
+            return `<li class="${x.fait ? 'done' : ''}"><input type="checkbox" ${x.fait ? 'checked' : ''} data-action="check" data-d="${d}" data-n="${x.n}" aria-label="SDD ${x.n} faite">
+              <a href="#sdd/${x.n}" title="${s ? esc(s.intitule) : ''}"><b>${x.n}</b>${s ? esc(s.intitule) : ''}</a>
+              <span class="tools"><input type="date" title="Déplacer au…" aria-label="Déplacer la SDD ${x.n}" data-action="move" data-d="${d}" data-i="${i}">
+              <button type="button" class="icon" title="Retirer" aria-label="Retirer la SDD ${x.n}" data-action="remove" data-d="${d}" data-i="${i}">${icon('x')}</button></span></li>`;
           }).join('')}</ul>
           <form data-action="add" data-d="${d}"><input type="number" min="1" placeholder="+ n° SDD" aria-label="Ajouter une SDD le ${fmt(d)}"></form>
         </section>`;
-      }).join('')}</div>`;
+      }).join('')}</div>
+    </div>`;
   }
 
   // --- Progression -------------------------------------------------------------
   function bar(b) {
     const pct = k => (100 * b[k] / b.total).toFixed(1) + '%';
-    return `<div class="bar" title="${b.facile} facile · ${b.moyen} moyen · ${b.difficile} difficile · ${b.total - b.faites} jamais">
+    return `<div class="bar" title="${b.facile} facile · ${b.moyen} moyen · ${b.difficile} difficile · ${b.total - b.faites} jamais faites">
       <span class="facile" style="width:${pct('facile')}"></span><span class="moyen" style="width:${pct('moyen')}"></span><span class="difficile" style="width:${pct('difficile')}"></span></div>`;
   }
-  function table(title, groups, order) {
-    return `<section class="card"><h3>${title}</h3><table class="prog">${order.filter(k => groups[k]).map(k =>
-      `<tr><th>${esc(k)}</th><td>${groups[k].faites}/${groups[k].total}</td><td>${bar(groups[k])}</td></tr>`).join('')}</table></section>`;
+  function progRows(groups, order, link) {
+    return order.filter(k => groups[k]).map(k => `<${link ? `a href="#sdd" data-matiere="${esc(k)}"` : 'div'} class="prog-row"><span class="k">${esc(k)}</span>
+      <span class="c">${groups[k].faites}/${groups[k].total}</span>${bar(groups[k])}</${link ? 'a' : 'div'}>`).join('');
   }
   function viewProgression() {
-    const st = L.stats(D, state), total = D.sdd.length;
-    const vus = Object.keys(state.gestes).length;
-    return `
-      <div class="kpis">
-        <div><strong>${total - st.jamais}</strong> / ${total} SDD faites</div>
-        <div><strong>${st.jamais}</strong> jamais faites</div>
-        <div><strong>${D.sdd.reduce((a, s) => a + ((state.sdd[s.n] || { passages: [] }).passages.length), 0)}</strong> passages au total</div>
-        <div><strong>${vus}</strong> / ${D.gestes.length} gestes vus</div>
-      </div>
-      <p class="legend">${['facile', 'moyen', 'difficile', 'jamais'].map(k => `${pastille(k)} ${STATUTS[k]}`).join(' ')}</p>
-      ${table('Par famille', st.parFamille, D.familles)}
-      ${table('Par matière', st.parMatiere, D.matieres)}`;
+    const st = L.stats(D, state);
+    return `${head('Progression', 'Vert facile, orange moyen, rouge difficile, gris jamais faite. Clique une matière pour voir ses SDD.',
+        `<div class="legend bare">${['facile', 'moyen', 'difficile', 'jamais'].map(badge).join('')}</div>`)}
+      ${statusStrip()}
+      <div class="prog-layout">
+        <div class="stack">
+          <section class="panel"><div class="panel-head"><h2>${icon('layers')}Par famille</h2></div><div class="prog">${progRows(st.parFamille, D.familles)}</div></section>
+          ${aReprendre(8)}
+        </div>
+        <section class="panel"><div class="panel-head"><h2>${icon('grid')}Par matière</h2><span class="count">${D.matieres.length} matières</span></div>
+          <div class="prog cols">${progRows(st.parMatiere, D.matieres, true)}</div></section>
+      </div>`;
   }
 
-  // --- Fiches ------------------------------------------------------------------
+  // --- Fiches : liste à gauche, fiche ou éditeur à droite -----------------------------
   function viewFiches(id) {
-    if (ui.edit) return ficheForm(ui.edit);
+    const sel = state.fiches.find(f => f.id === id);
     const shown = state.fiches.filter(f => !ui.ficheMatiere || f.matiere === ui.ficheMatiere);
     const groups = D.matieres.filter(m => shown.some(f => f.matiere === m));
-    return `
-      <div class="filters">
-        <select data-ui="ficheMatiere">${options(D.matieres, ui.ficheMatiere, 'Toutes les matières')}</select>
-        <button type="button" class="primary" data-action="new-fiche">Nouvelle fiche</button>
-      </div>
-      ${groups.length ? groups.map(m => `<h3>${esc(m)}</h3>${shown.filter(f => f.matiere === m).map(f => ficheCard(f, f.id === id)).join('')}`).join('')
-        : '<p class="hint">Aucune fiche pour l’instant. « Nouvelle fiche » pour en créer une.</p>'}`;
+    return `<div class="split${sel || ui.edit ? ' has-detail' : ''}">
+      <section class="pane list-pane">
+        <div class="pane-head">
+          <div class="row between"><h1>Mes fiches</h1><button type="button" class="primary" data-action="new-fiche">${icon('plus')}Nouvelle fiche</button></div>
+          <select data-ui="ficheMatiere" aria-label="Matière">${options(D.matieres, ui.ficheMatiere, 'Toutes les matières')}</select>
+        </div>
+        <div class="pane-scroll" data-keep="fiches-list">
+          ${groups.length ? groups.map(m => `<h3 class="group">${esc(m)}</h3><ul class="fiche-list">${shown.filter(f => f.matiere === m).map(f =>
+            `<li><a href="#fiches/${esc(f.id)}"${f === sel ? ' class="on" aria-current="true"' : ''}>${icon('file')}<span>${esc(f.titre)}</span>
+              ${f.sdd.length ? `<small>SDD ${f.sdd.map(Number).join(', ')}</small>` : ''}</a></li>`).join('')}</ul>`).join('')
+            : `<p class="empty">${state.fiches.length ? 'Aucune fiche dans cette matière.' : 'Aucune fiche pour l’instant.'}</p>`}
+        </div>
+      </section>
+      <section class="pane detail-pane" data-keep="fiches-detail">${ui.edit ? ficheForm(ui.edit) : sel ? ficheView(sel) : `<div class="empty big">${icon('rosette')}
+        <p>${state.fiches.length ? 'Choisis une fiche à gauche, ou écris-en une nouvelle.' : 'Écris ta première fiche : un titre, une matière, ton texte, et les SDD qu’elle couvre.'}</p>
+        <button type="button" class="primary" data-action="new-fiche">${icon('plus')}Nouvelle fiche</button></div>`}</section>
+    </div>`;
   }
-  function ficheCard(f, open) {
-    return `<details class="card fiche" id="fiche-${f.id}" ${open ? 'open' : ''}><summary><strong>${esc(f.titre)}</strong>
-      ${f.sdd.length ? `<span class="meta">SDD ${f.sdd.join(', ')}</span>` : ''}</summary>
-      <div class="md">${miniMd(f.texte)}</div>
-      ${f.liens.length ? `<ul class="links">${f.liens.map(l => `<li>${link(l)}</li>`).join('')}</ul>` : ''}
-      ${f.fichiers.length ? `<ul class="links">${f.fichiers.map(x => `<li><a href="#" data-action="open-file" data-id="${x.id}">📎 ${esc(x.nom)}</a></li>`).join('')}</ul>` : ''}
-      ${f.sdd.length ? `<p>${f.sdd.map(n => `<a href="#sdd/${n}">SDD ${n}</a>`).join(' · ')}</p>` : ''}
-      <div class="row"><button type="button" data-action="edit-fiche" data-id="${f.id}">Modifier</button>
-      <button type="button" class="danger" data-action="del-fiche" data-id="${f.id}">Supprimer</button></div></details>`;
+  function ficheView(f) {
+    return `<a class="back narrow-only" href="#fiches">${icon('back')}Toutes les fiches</a>
+      <header class="fiche-head"><div><h2>${esc(f.titre)}</h2><p class="muted">${esc(f.matiere)}</p></div>
+        <div class="row"><button type="button" data-action="edit-fiche" data-id="${esc(f.id)}">${icon('edit')}Modifier</button>
+        <button type="button" class="danger" data-action="del-fiche" data-id="${esc(f.id)}">${icon('trash')}Supprimer</button></div></header>
+      ${f.sdd.length ? `<div class="row chips">${f.sdd.map(n => `<a class="chip" href="#sdd/${Number(n)}">SDD ${Number(n)}${BY_N.get(Number(n)) ? ' · ' + esc(BY_N.get(Number(n)).intitule) : ''}</a>`).join('')}</div>` : ''}
+      <div class="md">${miniMd(f.texte) || '<p class="muted">Pas de texte.</p>'}</div>
+      ${f.liens.length || f.fichiers.length ? `<h3>${icon('link')}Liens et fichiers</h3><ul class="links">${f.liens.map(link).join('')}
+        ${f.fichiers.map(x => `<li><a href="#" data-action="open-file" data-id="${esc(x.id)}">${icon('clip')}${esc(x.nom)}</a></li>`).join('')}</ul>` : ''}`;
   }
   function ficheForm(f) {
-    return `<form class="card fiche-form" data-action="save-fiche">
-      <h3>${f.titre ? 'Modifier la fiche' : 'Nouvelle fiche'}</h3>
-      <label>Titre <input name="titre" required value="${esc(f.titre)}"></label>
+    return `<form class="fiche-form" data-action="save-fiche">
+      <h2>${f.id ? 'Modifier la fiche' : 'Nouvelle fiche'}</h2>
+      <div class="form-row"><label>Titre <input name="titre" required value="${esc(f.titre)}"></label>
       <label>Matière <select name="matiere" required>${options(D.matieres, f.matiere, '— choisir —')}</select></label>
-      <label>Texte <textarea name="texte" rows="12" placeholder="# Titre&#10;- point clé&#10;**important**">${esc(f.texte)}</textarea></label>
-      <label>SDD rattachées <input name="sdd" placeholder="ex. 2, 14" value="${esc(f.sddRaw ?? f.sdd.join(', '))}"></label>
+      <label>SDD rattachées <input name="sdd" placeholder="ex. 2, 14" value="${esc(f.sddRaw ?? f.sdd.join(', '))}"></label></div>
+      <label>Texte <span class="hint">(# titre, - puce, **gras**)</span><textarea name="texte" rows="16" placeholder="# Signes de gravité&#10;- point clé&#10;**à retenir**">${esc(f.texte)}</textarea></label>
+      <div class="form-row two">
       <fieldset><legend>Liens</legend>
-        ${f.liens.map((l, i) => `<div class="row">${link(l)} <button type="button" class="x" data-action="del-lien" data-i="${i}">×</button></div>`).join('')}
+        ${f.liens.map((l, i) => `<div class="row">${icon('link')}<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a><button type="button" class="icon" aria-label="Retirer le lien" data-action="del-lien" data-i="${i}">${icon('x')}</button></div>`).join('')}
         <div class="row"><input name="lienLabel" placeholder="Libellé"><input name="lienUrl" type="url" placeholder="https://…">
-        <button type="button" data-action="add-lien">Ajouter le lien</button></div></fieldset>
+        <button type="button" data-action="add-lien">${icon('plus')}Ajouter</button></div></fieldset>
       <fieldset><legend>Fichiers joints</legend>
-        ${f.fichiers.map((x, i) => `<div class="row">📎 ${esc(x.nom)} <button type="button" class="x" data-action="del-fichier" data-i="${i}">×</button></div>`).join('')}
-        <input type="file" multiple accept=".pdf,image/*" data-action="add-fichiers"></fieldset>
+        ${f.fichiers.map((x, i) => `<div class="row">${icon('clip')}${esc(x.nom)}<button type="button" class="icon" aria-label="Retirer le fichier" data-action="del-fichier" data-i="${i}">${icon('x')}</button></div>`).join('')}
+        <input type="file" multiple accept=".pdf,image/*" data-action="add-fichiers"></fieldset></div>
       <p class="error" id="fiche-error"></p>
-      <div class="row"><button class="primary">Enregistrer</button><button type="button" data-action="cancel-fiche">Annuler</button></div>
+      <div class="row"><button class="primary">${icon('check')}Enregistrer</button><button type="button" data-action="cancel-fiche">Annuler</button></div>
     </form>`;
   }
   // Recopie les champs du formulaire dans le brouillon avant un re-rendu.
@@ -221,27 +346,47 @@
   // --- Gestes et annales -------------------------------------------------------
   function viewGestes() {
     const vus = D.gestes.filter(g => state.gestes[g.id]).length;
-    return `<p class="count">${vus} / ${D.gestes.length} vus</p>
-      <ul class="checklist">${D.gestes.map(g => `<li><label><input type="checkbox" data-action="geste" data-id="${esc(g.id)}" ${state.gestes[g.id] ? 'checked' : ''}>
-        <span class="num">${g.n}</span> ${esc(g.titre)}</label> <a href="${esc(g.url)}" target="_blank" rel="noopener">Voir la vidéo</a>
-        ${state.gestes[g.id] ? `<span class="meta">vu le ${fmt(state.gestes[g.id])}</span>` : ''}</li>`).join('')}</ul>`;
+    return `${head('Gestes', `${vus} / ${D.gestes.length} vidéos ICAP vues`, `<div class="progress-line" aria-hidden="true"><i style="width:${(100 * vus / D.gestes.length).toFixed(1)}%"></i></div>`)}
+      <ul class="checklist">${D.gestes.map(g => `<li class="${state.gestes[g.id] ? 'seen' : ''}"><label>
+        <input type="checkbox" data-action="geste" data-id="${esc(g.id)}" ${state.gestes[g.id] ? 'checked' : ''}><span class="n">${g.n}</span><span class="t">${esc(g.titre)}${state.gestes[g.id] ? `<small>vu le ${fmt(state.gestes[g.id])}</small>` : ''}</span></label>
+        <a class="watch" href="${esc(g.url)}" target="_blank" rel="noopener">${icon('play')}Vidéo</a></li>`).join('')}</ul>`;
   }
   function viewCcb() {
     const groups = [...new Set(D.ccb.map(c => c.concours))].sort((a, b) => (a === 'Autres') - (b === 'Autres'));
-    return groups.map(g => `<section class="card"><h3>${esc(g)}</h3><ul class="links">${D.ccb.filter(c => c.concours === g)
-      .map(c => `<li>${link({ url: c.url, label: c.titre })}</li>`).join('')}</ul></section>`).join('');
+    return `${head('Annales CCB', `${D.ccb.length} stations des concours blancs de Rennes`)}
+      <div class="ccb">${groups.map(g => {
+        const list = D.ccb.filter(c => c.concours === g);
+        return `<section class="panel"><div class="panel-head"><h2>${icon('archive')}${esc(g)}</h2><span class="count">${plural(list.length, 'station')}</span></div>
+          <div class="panel-body"><ul class="links">${list.map(c => link({ url: c.url, label: c.titre })).join('')}</ul></div></section>`;
+      }).join('')}</div>`;
   }
 
   // --- routeur ------------------------------------------------------------------
+  const route = () => (location.hash.slice(1) || 'aujourdhui').split('/');
+  let renderedHash = null;
   function render() {
-    const [tab, arg] = (location.hash.slice(1) || 'sdd').split('/');
-    document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + tab));
-    const views = { sdd: () => arg ? viewSddDetail(Number(arg)) : viewSdd(), agenda: viewAgenda, progression: viewProgression,
+    const [tab, arg] = route();
+    document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + tab));
+    const views = { aujourdhui: viewToday, sdd: () => viewSdd(arg), agenda: viewAgenda, progression: viewProgression,
       fiches: () => viewFiches(arg), gestes: viewGestes, ccb: viewCcb };
     const focus = document.activeElement && document.activeElement.dataset.ui;
-    app.innerHTML = (views[tab] || views.sdd)();
+    // Les panneaux gardent leur défilement au re-rendu (+1, filtres) ; le détail repart en haut quand on change d'élément.
+    const same = location.hash === renderedHash, keep = {};
+    app.querySelectorAll('[data-keep]').forEach(e => { keep[e.dataset.keep] = e.scrollTop; });
+    app.className = ['sdd', 'fiches', 'agenda'].includes(tab) ? 'fill' : '';
+    app.innerHTML = (views[tab] || views.aujourdhui)();
+    app.querySelectorAll('[data-keep]').forEach(e => { if (e.dataset.keep in keep && (same || e.dataset.keep.endsWith('-list'))) e.scrollTop = keep[e.dataset.keep]; });
+    if (!same) { const on = app.querySelector('.list-pane a.on'); if (on) on.scrollIntoView({ block: 'nearest' }); }
     if (focus) { const el = app.querySelector(`[data-ui="${focus}"]`); if (el) { el.focus(); if (el.setSelectionRange) el.setSelectionRange(el.value.length, el.value.length); } }
-    if (tab === 'fiches' && arg) { const el = document.getElementById('fiche-' + arg); if (el) el.scrollIntoView(); }
+    renderedHash = location.hash;
+    renderBackup();
+  }
+  // Rappel de sauvegarde dans le rail : rien ne se perd si elle sauvegarde régulièrement.
+  function renderBackup() {
+    const el = document.getElementById('last-save'), last = localStorage.getItem('ecos.lastExport');
+    const k = last ? Math.round((new Date(today()) - new Date(last)) / 864e5) : null;
+    el.textContent = k === null ? 'Jamais sauvegardé' : k === 0 ? 'Sauvegardé aujourd’hui' : `Sauvegardé il y a ${plural(k, 'jour')}`;
+    el.classList.toggle('late', k === null || k > 7);
   }
   let lastHash = location.hash;
   window.addEventListener('hashchange', () => {
@@ -271,6 +416,7 @@
     a.download = `ecos-sauvegarde-${today()}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    localStorage.setItem('ecos.lastExport', today()); renderBackup();
   }
   async function doImport(file) {
     let parsed;
@@ -291,6 +437,8 @@
   }
 
   document.addEventListener('click', async ev => {
+    const mat = ev.target.closest('a[data-matiere]');
+    if (mat) { ui.matiere = mat.dataset.matiere; ui.famille = ui.statut = ui.q = ''; }
     const el = ev.target.closest('[data-action]');
     if (!el || el.tagName === 'INPUT' || el.tagName === 'FORM') return;
     const { action } = el.dataset, n = Number(el.dataset.n), a = state.agenda;
@@ -300,6 +448,12 @@
       case 'undo': L.undoPassage(state, n); break;
       case 'diff': L.setDifficulte(state, n, el.dataset.d); break;
       case 'autoplan': L.autoPlan(D, state, today()); break;
+      case 'replan':
+        if (!confirm('Recharger l’agenda ? Les SDD prévues à partir d’aujourd’hui et non cochées seront remplacées selon ta progression actuelle.')) return;
+        L.replan(D, state, today()); break;
+      case 'clear-agenda':
+        if (!confirm('Vider l’agenda à partir d’aujourd’hui ? Les jours passés et les SDD déjà cochées sont gardés.')) return;
+        L.clearAgenda(state, today()); break;
       case 'shift': ui.agendaStart = Number(el.dataset.k) ? L.addDays(ui.agendaStart, Number(el.dataset.k)) : today(); break;
       case 'remove': a.jours[el.dataset.d].splice(Number(el.dataset.i), 1); break;
       case 'new-fiche': ui.edit = { id: null, titre: '', matiere: ui.ficheMatiere, texte: '', liens: [], fichiers: [], sdd: [], removed: [] }; break;
@@ -360,6 +514,14 @@
 
   document.addEventListener('submit', async ev => {
     const f = ev.target; ev.preventDefault();
+    if (f.dataset.action === 'jump') {
+      const v = f.elements.q.value.trim(), n = Number((v.match(/^\d+/) || [])[0]);
+      f.reset(); f.elements.q.blur();
+      if (BY_N.has(n)) { location.hash = '#sdd/' + n; return; }
+      ui.q = v; ui.matiere = ui.famille = ui.statut = '';
+      if (location.hash === '#sdd') render(); else location.hash = '#sdd';
+      return;
+    }
     if (f.dataset.action === 'add') {
       const n = Number(f.elements[0].value);
       if (!BY_N.has(n)) { f.elements[0].setCustomValidity('SDD inconnue'); f.reportValidity(); f.elements[0].setCustomValidity(''); return; }
@@ -379,5 +541,26 @@
     save(); render();
   });
 
+  // Clavier : / pour aller à une SDD ; dans les SDD, ↑ ↓ pour changer et + pour compter un passage.
+  document.addEventListener('keydown', ev => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName);
+    if (ev.key === 'Escape' && ev.target.id === 'jump') { ev.target.value = ''; ev.target.blur(); return; }
+    if (typing || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (ev.key === '/') { ev.preventDefault(); document.getElementById('jump').focus(); return; }
+    const [tab, arg] = route();
+    if (tab !== 'sdd') return;
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+      const links = [...app.querySelectorAll('.sdd-list a')];
+      if (!links.length) return;
+      ev.preventDefault();
+      const i = links.findIndex(a => a.classList.contains('on'));
+      const j = i < 0 ? 0 : Math.max(0, Math.min(links.length - 1, i + (ev.key === 'ArrowDown' ? 1 : -1)));
+      location.hash = links[j].getAttribute('href');
+    } else if ((ev.key === '+' || ev.key === '=') && BY_N.has(Number(arg))) {
+      L.addPassage(state, Number(arg), today()); save(); render();
+    }
+  });
+
+  document.getElementById('jump-list').innerHTML = D.sdd.map(s => `<option value="${s.n} — ${esc(s.intitule)}">`).join('');
   render();
 })();

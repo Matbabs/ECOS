@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1440px;height:900px;overflow:hidden;font-family:"Overpass",system-ui,sans-serif;background:#F5F7FB;color:#0F1B3D;display:grid;grid-template-columns:84px 1fr 380px}
+.rail{background:#0F1B3D;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 0}
+.rail .logo{width:44px;height:44px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;color:#fff;font-weight:800;margin-bottom:16px}
+.rail a{width:56px;padding:9px 0;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#9FB0D6;font-size:10px}
+.rail a.on{background:#1E63D6;color:#fff}
+.rail svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
+main{padding:26px 30px;display:flex;flex-direction:column;gap:14px}
+.head{display:flex;justify-content:space-between;align-items:end}
+h1{font-size:28px;font-weight:800}
+.sub{color:#5A6789}
+.chips{display:flex;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:99px;background:#fff;border:1px solid #DDE3F0;font-size:13px;font-weight:600}
+.chip i{width:18px;height:6px;border-radius:3px}
+.map{flex:1;background:#0F1B3D;border-radius:16px;position:relative;overflow:hidden}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.lbl{font-size:13px;fill:#E9EEF9;font-weight:600}
+.big{font-size:14px;fill:#fff;font-weight:800}
+aside{background:#fff;border-left:1px solid #DDE3F0;padding:26px 24px;display:flex;flex-direction:column;gap:14px}
+aside h2{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#5A6789}
+.stop{display:grid;grid-template-columns:40px 1fr 22px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #EEF1F7}
+.pin{width:36px;height:36px;border-radius:50%;border:5px solid #8D6E63;display:grid;place-items:center;font-weight:800;font-size:14px}
+.stop .t{font-weight:600}.stop .m{font-size:12px;color:#5A6789}
+.box{width:20px;height:20px;border:2px solid #1E63D6;border-radius:5px}.box.ok{background:#1E63D6}
+.go{margin-top:auto;background:#1E63D6;color:#fff;padding:14px;border-radius:10px;text-align:center;font-weight:700}
+</style></head><body>
+<nav class="rail">
+  <div class="logo">R</div>
+  <a class="on"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 6h4a3 3 0 0 1 3 3v6"/></svg>Réseau</a>
+  <a><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>SDD</a>
+  <a><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>Agenda</a>
+  <a><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/></svg>Fiches</a>
+  <a><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>Gestes</a>
+  <a><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/></svg>Annales</a>
+</nav>
+<main>
+  <div class="head"><div><h1>Ton réseau</h1><p class="sub">48 stations desservies sur 356 · 9 à revoir</p></div>
+    <div class="chips"><span class="chip"><i style="background:#8D6E63"></i>HGE</span><span class="chip"><i style="background:#E53935"></i>Cardiologie</span><span class="chip"><i style="background:#1E63D6"></i>Pneumologie</span><span class="chip"><i style="background:#F2A900"></i>Urgences</span><span class="chip">+ 25 lignes</span></div></div>
+  <div class="map"><svg viewBox="0 0 960 620" fill="none">
+    <path d="M40 140H330L420 230H900" stroke="#8D6E63" stroke-width="12" stroke-linecap="round"/>
+    <path d="M120 560V380L250 250H420L520 150H900" stroke="#E53935" stroke-width="12" stroke-linecap="round"/>
+    <path d="M60 330H300L420 450H900" stroke="#1E63D6" stroke-width="12" stroke-linecap="round"/>
+    <path d="M520 600V470L420 370V60" stroke="#F2A900" stroke-width="12" stroke-linecap="round"/>
+    <g stroke="#0F1B3D" stroke-width="4">
+      <circle cx="90" cy="140" r="11" fill="#2E9E5B"/><circle cx="170" cy="140" r="11" fill="#E08A1E"/><circle cx="250" cy="140" r="11" fill="#fff"/><circle cx="330" cy="140" r="11" fill="#D23C3C"/>
+      <circle cx="560" cy="230" r="11" fill="#2E9E5B"/><circle cx="680" cy="230" r="11" fill="#fff"/><circle cx="800" cy="230" r="11" fill="#fff"/>
+      <circle cx="120" cy="480" r="11" fill="#2E9E5B"/><circle cx="330" cy="250" r="11" fill="#E08A1E"/><circle cx="640" cy="150" r="11" fill="#fff"/><circle cx="780" cy="150" r="11" fill="#D23C3C"/>
+      <circle cx="140" cy="330" r="11" fill="#2E9E5B"/><circle cx="220" cy="330" r="11" fill="#fff"/><circle cx="600" cy="450" r="11" fill="#E08A1E"/><circle cx="760" cy="450" r="11" fill="#fff"/>
+      <circle cx="520" cy="540" r="11" fill="#fff"/><circle cx="420" cy="120" r="11" fill="#2E9E5B"/>
+    </g>
+    <g stroke="#fff" stroke-width="5" fill="#0F1B3D"><rect x="402" y="212" width="36" height="36" rx="18"/><rect x="402" y="352" width="36" height="36" rx="18"/><rect x="402" y="232" width="36" height="36" rx="18" opacity="0"/></g>
+    <text class="big" x="448" y="214">4 · Douleur abdominale</text><text class="lbl" x="448" y="232">correspondance HGE · Endocrino</text>
+    <text class="lbl" x="70" y="122">1 Constipation</text><text class="lbl" x="300" y="122">5 Douleur anale</text>
+    <text class="big" x="448" y="378">14 · Émission de sang par la bouche</text><text class="lbl" x="448" y="396">correspondance HGE · Pneumo</text>
+    <text class="lbl" x="560" y="138">42 HTA</text><text class="lbl" x="560" y="478">170 Dyspnée</text><text class="lbl" x="530" y="530">288 Arrêt cardiaque</text>
+  </svg></div>
+</main>
+<aside>
+  <h2>Trajet du jour · samedi 12</h2>
+  <div class="stop"><span class="pin">1</span><span><span class="t">Constipation</span><br><span class="m">Ligne HGE · 3 entraînements</span></span><span class="box ok"></span></div>
+  <div class="stop"><span class="pin">3</span><span><span class="t">Distension abdominale</span><br><span class="m">Ligne HGE · aucun</span></span><span class="box"></span></div>
+  <div class="stop"><span class="pin">4</span><span><span class="t">Douleur abdominale</span><br><span class="m">Correspondance Endocrino</span></span><span class="box"></span></div>
+  <div class="stop"><span class="pin">5</span><span><span class="t">Douleur anale</span><br><span class="m">Ligne HGE · 3 entraînements</span></span><span class="box"></span></div>
+  <div class="stop"><span class="pin">6</span><span><span class="t">Hépatomégalie</span><br><span class="m">Ligne HGE · 1 entraînement</span></span><span class="box"></span></div>
+  <div class="go">Prochaine station : SDD 3</div>
+</aside>
+</body></html>

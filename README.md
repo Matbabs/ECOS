@@ -7,7 +7,7 @@ Toutes les ressources ECOS au même endroit : les 356 SDD par matière et par fa
 Double-cliquer sur `site/index.html` (ou l'ouvrir dans Chrome). Rien à installer, pas de compte.
 
 - **SDD** : filtrer par matière, famille ou statut ; cliquer une SDD pour voir ses entraînements, compter un passage (+1) et noter la difficulté (vert facile, orange moyen, rouge difficile ; gris = jamais faite).
-- **Agenda** : choisir le nombre de SDD par jour (et la date d'examen si on veut), puis « Remplir automatiquement ». Cocher une SDD du jour compte un passage.
+- **Agenda** : choisir le nombre de SDD par jour (et la date d'examen si on veut), puis « Recharger selon ma progression » (vide l'agenda à partir d'aujourd'hui et le remplit par priorité : jamais faites, rouges, orange, puis vertes les plus anciennes), « Remplir les jours vides » (ne touche pas aux jours déjà prévus) ou « Vider l'agenda ». Le passé et les SDD cochées sont toujours gardés. Cocher une SDD du jour compte un passage.
 - **Progression** : avancement par famille et par matière.
 - **Fiches** : ses propres fiches, avec texte, liens et fichiers joints (PDF, photos), rattachées à des SDD.
 - **Gestes** : les 36 vidéos ICAP, à cocher une fois vues.

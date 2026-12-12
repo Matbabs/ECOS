@@ -1,0 +1,501 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T00:00:00Z",
+  "title": "Design System: Pancarte",
+  "extensions": {
+    "colorMeta": {
+      "rail": {
+        "role": "neutral",
+        "displayName": "Framboise profond",
+        "canonical": "#5B1340",
+        "tonalRamp": [
+          "#12070D",
+          "#40132E",
+          "#6E2651",
+          "#944873",
+          "#BB6B97",
+          "#E390BC",
+          "#F2C1D9",
+          "#FBE9F1"
+        ]
+      },
+      "rail-2": {
+        "role": "neutral",
+        "displayName": "Framboise moyen",
+        "canonical": "#7A1A55",
+        "tonalRamp": [
+          "#14060D",
+          "#450A2F",
+          "#771652",
+          "#9E3D74",
+          "#C66198",
+          "#EF86BE",
+          "#F9BCDA",
+          "#FEE7F2"
+        ]
+      },
+      "rail-ink": {
+        "role": "neutral",
+        "displayName": "Rose de rail",
+        "canonical": "#F6D9E7",
+        "tonalRamp": [
+          "#0E0A0C",
+          "#302229",
+          "#543D49",
+          "#775E6A",
+          "#9B818D",
+          "#C0A5B2",
+          "#DCCCD3",
+          "#F2ECEF"
+        ]
+      },
+      "rail-dim": {
+        "role": "neutral",
+        "displayName": "Rose éteint",
+        "canonical": "#D9A9C2",
+        "tonalRamp": [
+          "#0F090C",
+          "#361D2B",
+          "#5E364C",
+          "#82576E",
+          "#A77991",
+          "#CD9EB7",
+          "#E4C8D6",
+          "#F5EBF0"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Sol rosé",
+        "canonical": "#FBF4F7",
+        "tonalRamp": [
+          "#0C0B0B",
+          "#292527",
+          "#494346",
+          "#6A6467",
+          "#8D878A",
+          "#B2ACAF",
+          "#D3D0D1",
+          "#EFEEEE"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Papier",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "grid": {
+        "role": "neutral",
+        "displayName": "Filet de grille",
+        "canonical": "#F1DCE6",
+        "tonalRamp": [
+          "#0D0A0C",
+          "#2D2328",
+          "#503F48",
+          "#726069",
+          "#96838C",
+          "#BBA8B1",
+          "#D9CDD3",
+          "#F1EDEF"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Filet",
+        "canonical": "#EAD3DE",
+        "tonalRamp": [
+          "#0D0A0C",
+          "#2E2328",
+          "#513F48",
+          "#736069",
+          "#97828C",
+          "#BDA7B1",
+          "#DACDD3",
+          "#F2EDEF"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Filet appuyé",
+        "canonical": "#DDBACB",
+        "tonalRamp": [
+          "#0E0A0C",
+          "#322029",
+          "#583B4A",
+          "#7A5C6B",
+          "#9F7E8E",
+          "#C5A3B3",
+          "#DFCBD4",
+          "#F3ECEF"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Encre",
+        "canonical": "#261521",
+        "tonalRamp": [
+          "#0D0A0C",
+          "#2E222A",
+          "#523E4B",
+          "#745F6D",
+          "#988190",
+          "#BDA6B5",
+          "#DACCD5",
+          "#F2EDF0"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Gris prune",
+        "canonical": "#6E5664",
+        "tonalRamp": [
+          "#0E0A0C",
+          "#30212A",
+          "#543D4A",
+          "#765E6C",
+          "#9A808F",
+          "#C0A5B4",
+          "#DCCCD5",
+          "#F2ECF0"
+        ]
+      },
+      "pen": {
+        "role": "primary",
+        "displayName": "Encre stylo",
+        "canonical": "#A3175F",
+        "tonalRamp": [
+          "#17050C",
+          "#4F0028",
+          "#860047",
+          "#AF2669",
+          "#D9508C",
+          "#FF77B1",
+          "#FFB5D3",
+          "#FFE5EF"
+        ]
+      },
+      "pen-dark": {
+        "role": "primary",
+        "displayName": "Encre stylo appuyée",
+        "canonical": "#8A0F4F",
+        "tonalRamp": [
+          "#16060B",
+          "#4B0028",
+          "#800047",
+          "#A83268",
+          "#D2588B",
+          "#FC7EB0",
+          "#FFB9D2",
+          "#FFE6EF"
+        ]
+      },
+      "pen-soft": {
+        "role": "primary",
+        "displayName": "Lavis stylo",
+        "canonical": "#F7E3ED",
+        "tonalRamp": [
+          "#0D0A0C",
+          "#2D2328",
+          "#504048",
+          "#716069",
+          "#95838C",
+          "#BBA8B1",
+          "#D8CDD3",
+          "#F1EDEF"
+        ]
+      },
+      "day": {
+        "role": "secondary",
+        "displayName": "Encre du jour",
+        "canonical": "#E2367E",
+        "tonalRamp": [
+          "#19040A",
+          "#560023",
+          "#91003F",
+          "#BC0060",
+          "#E73C82",
+          "#FF67A7",
+          "#FFB0CD",
+          "#FFE3ED"
+        ]
+      },
+      "day-soft": {
+        "role": "secondary",
+        "displayName": "Lavis du jour",
+        "canonical": "#FDEEF5",
+        "tonalRamp": [
+          "#0C0B0B",
+          "#2B2428",
+          "#4D4147",
+          "#6F6268",
+          "#92858B",
+          "#B7A9B0",
+          "#D6CED2",
+          "#F0EDEF"
+        ]
+      },
+      "facile": {
+        "role": "tertiary",
+        "displayName": "Vert facile",
+        "canonical": "#23874F",
+        "tonalRamp": [
+          "#040E07",
+          "#003211",
+          "#005722",
+          "#0C7A43",
+          "#409F65",
+          "#68C589",
+          "#AEDFBC",
+          "#E2F4E7"
+        ]
+      },
+      "moyen": {
+        "role": "tertiary",
+        "displayName": "Orange moyen",
+        "canonical": "#C26A08",
+        "tonalRamp": [
+          "#140802",
+          "#471400",
+          "#792700",
+          "#A04B00",
+          "#C86F15",
+          "#F19546",
+          "#FAC59D",
+          "#FEEADC"
+        ]
+      },
+      "difficile": {
+        "role": "tertiary",
+        "displayName": "Rouge difficile",
+        "canonical": "#C42121",
+        "tonalRamp": [
+          "#190403",
+          "#570000",
+          "#930000",
+          "#BD161A",
+          "#E84941",
+          "#FF7265",
+          "#FFB5A9",
+          "#FFE5E0"
+        ]
+      },
+      "jamais": {
+        "role": "tertiary",
+        "displayName": "Gris jamais fait",
+        "canonical": "#CDBDC6",
+        "tonalRamp": [
+          "#0D0A0C",
+          "#2C2428",
+          "#4E4148",
+          "#6F6169",
+          "#93848D",
+          "#B8A9B2",
+          "#D7CED3",
+          "#F1EDEF"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Index",
+        "purpose": "Grand n° de SDD en tête du détail."
+      },
+      "headline": {
+        "displayName": "Titre de page",
+        "purpose": "Date sur Aujourd'hui, titres de page ; 22px en tête de volet."
+      },
+      "title": {
+        "displayName": "Titre de détail",
+        "purpose": "Intitulé de SDD, titre de fiche."
+      },
+      "title-sm": {
+        "displayName": "Titre de feuille",
+        "purpose": "En-têtes de feuille et de section."
+      },
+      "body": {
+        "displayName": "Texte",
+        "purpose": "Texte d'interface."
+      },
+      "body-reading": {
+        "displayName": "Lecture",
+        "purpose": "Contenu des fiches, 72ch max."
+      },
+      "label": {
+        "displayName": "Libellé",
+        "purpose": "Métadonnées, légendes, agenda."
+      },
+      "caption": {
+        "displayName": "Légende tabulaire",
+        "purpose": "Jours de la pancarte, sous-lignes."
+      }
+    },
+    "shadows": [
+      {
+        "name": "feuille",
+        "value": "0 1px 2px rgba(91, 19, 64, .06), 0 4px 14px rgba(91, 19, 64, .06)",
+        "purpose": "Feuilles, volets, outils flottants de l'agenda."
+      },
+      {
+        "name": "anneau-du-jour",
+        "value": "0 0 0 1px var(--day)",
+        "purpose": "Carte d'aujourd'hui dans l'agenda."
+      },
+      {
+        "name": "detourage-point",
+        "value": "0 0 0 3px #fff",
+        "purpose": "Sépare un point de passage de la polyligne."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-ink",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Tracé de la polyligne (0.9s) et apparition des points (0.35s) ; coupé sous prefers-reduced-motion."
+      },
+      {
+        "name": "state",
+        "value": ".15s",
+        "purpose": "Fond et bordure au survol des boutons et items."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "1100px"
+      },
+      {
+        "name": "mobile",
+        "value": "760px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Bouton",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Bouton par défaut : papier, filet appuyé, bordure stylo au survol.",
+      "html": "<button class=\"ds-btn\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\"><path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"/></svg>Sauvegarder</button>",
+      "css": ".ds-btn { font-family: var(--ds-font, \"Atkinson Hyperlegible\", system-ui, sans-serif); font-size: 15px; display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border: 1px solid var(--line-strong, #DDBACB); border-radius: 8px; background: var(--paper, #FFFFFF); color: var(--ink, #261521); cursor: pointer; transition: background .15s, border-color .15s; } .ds-btn:hover { border-color: var(--pen, #A3175F); } .ds-btn:focus-visible { outline: 2px solid var(--pen, #A3175F); outline-offset: 2px; } .ds-i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }"
+    },
+    {
+      "name": "Bouton principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Action principale à l'encre stylo, avec sa touche clavier.",
+      "html": "<button class=\"ds-btn-primary\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\"><path d=\"M12 5v14M5 12h14\"/></svg>1 passage<kbd class=\"ds-kbd\">+</kbd></button>",
+      "css": ".ds-btn-primary { font-family: var(--ds-font, \"Atkinson Hyperlegible\", system-ui, sans-serif); font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border: 1px solid var(--pen, #A3175F); border-radius: 8px; background: var(--pen, #A3175F); color: #fff; cursor: pointer; transition: background .15s; } .ds-btn-primary:hover { background: var(--pen-dark, #8A0F4F); } .ds-btn-primary:focus-visible { outline: 2px solid var(--pen, #A3175F); outline-offset: 2px; } .ds-kbd { font: 700 12px/1 inherit; padding: 3px 6px; border-radius: 5px; border: 1px solid rgba(255,255,255,.5); margin-left: 4px; } .ds-i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }"
+    },
+    {
+      "name": "Champ de recherche",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Champ papier avec loupe ; focus bordure stylo + halo lavis.",
+      "html": "<label class=\"ds-search\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-4-4\"/></svg><input class=\"ds-input\" placeholder=\"Filtrer : numéro ou intitulé\"></label>",
+      "css": ".ds-search { position: relative; display: block; width: 320px; } .ds-search .ds-i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; fill: none; stroke: var(--muted, #6E5664); stroke-width: 1.8; stroke-linecap: round; } .ds-input { font-family: var(--ds-font, \"Atkinson Hyperlegible\", system-ui, sans-serif); font-size: 15px; width: 100%; color: var(--ink, #261521); padding: 8px 10px 8px 36px; border: 1px solid var(--line-strong, #DDBACB); border-radius: 8px; background: var(--paper, #FFFFFF); } .ds-input:focus { border-color: var(--pen, #A3175F); outline: 2px solid var(--pen-soft, #F7E3ED); }"
+    },
+    {
+      "name": "Rail de navigation",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Rail framboise : survol framboise moyen, actif en pastille blanche.",
+      "html": "<nav class=\"ds-rail\"><a class=\"ds-nav on\" href=\"#\">Aujourd'hui</a><a class=\"ds-nav\" href=\"#\">Les 356 SDD</a><a class=\"ds-nav\" href=\"#\">Agenda</a><p class=\"ds-save\">Sauvegardé il y a 9 jours</p></nav>",
+      "css": ".ds-rail { font-family: var(--ds-font, \"Atkinson Hyperlegible\", system-ui, sans-serif); font-size: 15px; background: var(--rail, #5B1340); padding: 14px; width: 240px; display: flex; flex-direction: column; gap: 2px; } .ds-nav { padding: 9px 12px; border-radius: 8px; color: var(--rail-ink, #F6D9E7); text-decoration: none; transition: background .15s; } .ds-nav:hover { background: var(--rail-2, #7A1A55); } .ds-nav.on { background: #fff; color: var(--rail, #5B1340); font-weight: 700; } .ds-nav:focus-visible { outline: 2px solid #fff; outline-offset: 2px; } .ds-save { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--rail-2, #7A1A55); font-size: 13px; color: #fff; font-weight: 700; }"
+    },
+    {
+      "name": "Puce SDD",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Lien d'une fiche vers une SDD.",
+      "html": "<a class=\"ds-chip\" href=\"#\">SDD 4 · Douleur Abdo</a>",
+      "css": ".ds-chip { font-family: var(--ds-font, \"Atkinson Hyperlegible\", system-ui, sans-serif); display: inline-flex; align-items: center; gap: 5px; font-size: 13px; padding: 3px 10px; border-radius: 99px; background: var(--pen-soft, #F7E3ED); color: var(--pen, #A3175F); text-decoration: none; } .ds-chip:hover { text-decoration: underline; } .ds-chip:focus-visible { outline: 2px solid var(--pen, #A3175F); outline-offset: 2px; }"
+    },
+    {
+      "name": "Feuille",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Feuille blanche à en-tête filetée, titre et compte tabulaire.",
+      "html": "<section class=\"ds-panel\"><div class=\"ds-panel-head\"><b>Plan du jour</b><span>1 / 5 faites</span></div><div class=\"ds-panel-body\">Contenu de la feuille.</div></section>",
+      "css": ".ds-panel { font-family: var(--ds-font, \"Atkinson Hyperlegible\", system-ui, sans-serif); font-size: 15px; color: var(--ink, #261521); background: var(--paper, #FFFFFF); border: 1px solid var(--line, #EAD3DE); border-radius: 10px; box-shadow: 0 1px 2px rgba(91,19,64,.06), 0 4px 14px rgba(91,19,64,.06); width: 360px; } .ds-panel-head { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 18px; border-bottom: 1px solid var(--line, #EAD3DE); font-size: 16px; } .ds-panel-head span { font-size: 14px; color: var(--muted, #6E5664); font-variant-numeric: tabular-nums; } .ds-panel-body { padding: 10px 18px 14px; }"
+    },
+    {
+      "name": "Ligne de pancarte",
+      "kind": "custom",
+      "refersTo": "difficulty-dot",
+      "description": "Signature : 14 colonnes-jours, points de passage reliés à l'encre, colonne du jour en lavis, statut pastille + libellé.",
+      "html": "<div class=\"ds-pc\"><a class=\"ds-lab\" href=\"#\"><b>4</b>Douleur Abdo</a><div class=\"ds-track\"><i></i><i></i><i><span class=\"ds-pt\"></span></i><i></i><i></i><i></i><i><span class=\"ds-pt\"></span></i><i></i><i></i><i></i><i></i><i><span class=\"ds-pt\"></span></i><i></i><i class=\"t\"></i><svg class=\"ds-ink\" viewBox=\"0 0 14 1\" preserveAspectRatio=\"none\"><polyline points=\"2.5,.5 6.5,.5 11.5,.5\"/></svg></div><span class=\"ds-end\"><i class=\"ds-dot\"></i>difficile</span></div>",
+      "css": ".ds-pc { font-family: var(--ds-font, \"Atkinson Hyperlegible\", system-ui, sans-serif); display: grid; grid-template-columns: 160px 392px 110px; border-bottom: 1px solid var(--grid, #F1DCE6); font-size: 13px; color: var(--ink, #261521); } .ds-pc > * { min-height: 38px; display: flex; align-items: center; } .ds-lab { gap: 8px; padding: 0 12px; color: inherit; text-decoration: none; } .ds-lab b { color: var(--pen, #A3175F); font-variant-numeric: tabular-nums; min-width: 2.4em; } .ds-lab:hover { color: var(--pen, #A3175F); } .ds-track { position: relative; display: grid; grid-template-columns: repeat(14, 1fr); border-left: 1px solid var(--grid, #F1DCE6); align-items: stretch; } .ds-track > i { border-right: 1px solid var(--grid, #F1DCE6); display: flex; align-items: center; justify-content: center; } .ds-track > i.t { background: var(--day-soft, #FDEEF5); } .ds-pt { width: 11px; height: 11px; border-radius: 50%; background: var(--pen, #A3175F); box-shadow: 0 0 0 3px #fff; position: relative; z-index: 1; } .ds-ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .ds-ink polyline { fill: none; stroke: var(--pen, #A3175F); stroke-width: 2; vector-effect: non-scaling-stroke; } .ds-end { gap: 6px; padding: 0 12px; color: var(--muted, #6E5664); } .ds-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--difficile, #C42121); }"
+    },
+    {
+      "name": "Ligne de liste SDD",
+      "kind": "custom",
+      "refersTo": "list-row-selected",
+      "description": "Liste indexée : n° stylo, survol lavis, sélection en framboise plein.",
+      "html": "<ul class=\"ds-list\"><li><a href=\"#\"><b>3</b><span>Distension Abdo<small>HGE</small></span><em><i class=\"ds-dot j\"></i>jamais faite</em></a></li><li><a class=\"on\" href=\"#\"><b>4</b><span>Douleur Abdo<small>HGE</small></span><em><i class=\"ds-dot d\"></i>difficile</em></a></li></ul>",
+      "css": ".ds-list { font-family: var(--ds-font, \"Atkinson Hyperlegible\", system-ui, sans-serif); list-style: none; margin: 0; padding: 0; width: 420px; font-size: 15px; } .ds-list li + li { border-top: 1px solid var(--grid, #F1DCE6); } .ds-list a { display: grid; grid-template-columns: 46px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 8px 18px; color: var(--ink, #261521); text-decoration: none; } .ds-list a:hover { background: var(--pen-soft, #F7E3ED); } .ds-list a:focus-visible { outline: 2px solid var(--pen, #A3175F); outline-offset: -2px; } .ds-list b { font-size: 18px; color: var(--pen, #A3175F); font-variant-numeric: tabular-nums; } .ds-list small { display: block; font-size: 12px; color: var(--muted, #6E5664); } .ds-list em { font-style: normal; display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted, #6E5664); } .ds-list a.on { background: var(--rail, #5B1340); } .ds-list a.on, .ds-list a.on b, .ds-list a.on small, .ds-list a.on em { color: #fff; } .ds-list a.on .ds-dot { box-shadow: 0 0 0 2px #fff; } .ds-dot { width: 11px; height: 11px; border-radius: 50%; } .ds-dot.j { background: var(--jamais, #CDBDC6); } .ds-dot.d { background: var(--difficile, #C42121); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "La Pancarte",
+    "overview": "Le site est une feuille de surveillance infirmière tenue au stylo. Chaque SDD est une ligne, chaque jour une colonne, chaque passage un point d'encre ; les points se relient comme une constante qu'on suit. Le système refuse le tableau de bord à cartes de statistiques : l'information vit dans des grilles fines, des listes denses et des grands numéros d'index, pas dans des tuiles décoratives.\n\nLe monde est rose de bout en bout : un rail framboise profond tient la navigation, un sol rosé très pâle porte des feuilles blanches, une grille de filets d'un pixel rose poudré structure les données, et une encre prune-fuchsia écrit les passages. Une seconde encre, plus vive, est réservée au jour présent. Le vert, l'orange et le rouge n'existent que pour la difficulté, toujours accompagnés d'un libellé.\n\nC'est un outil de travail, dense mais calme. Les vues de travail occupent tout l'écran avec des volets qui défilent chacun de leur côté ; le clavier (`/`, `↑` `↓`, `+`) permet d'enchaîner sans la souris.",
+    "keyCharacteristics": [
+      "Grille de pancarte : 14 colonnes-jours, filets de 1px, points reliés par une polyligne d'encre.",
+      "Le numéro de SDD comme index principal, gras, tabulaire, à l'encre.",
+      "Trois encres : stylo (passages), jour (aujourd'hui), difficulté (vert/orange/rouge/gris).",
+      "Rail framboise sombre à icônes au trait ; feuilles blanches sur sol rosé.",
+      "Une seule famille, Atkinson Hyperlegible, en 400 et 700."
+    ],
+    "rules": [
+      {
+        "name": "The Three Inks Rule",
+        "body": "Il n'y a que trois encres : le stylo pour ce qui a été fait, le jour pour aujourd'hui, la difficulté pour le niveau. Une nouvelle couleur doit entrer dans l'un de ces rôles ou ne pas entrer.",
+        "section": "colors"
+      },
+      {
+        "name": "The Label-With-Dot Rule",
+        "body": "Une couleur de difficulté n'apparaît jamais seule : pastille + libellé (« moyen », « jamais faite »), ou segment avec son mot.",
+        "section": "colors"
+      },
+      {
+        "name": "The Reserved Day Rule",
+        "body": "L'encre du jour ne marque que la date présente et ce qui est prévu pour elle ; elle ne sert ni d'accent général ni de décoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Index Rule",
+        "body": "Tout nombre qui se compare (n° de SDD, comptes, jours, compte à rebours) est en chiffres tabulaires ; le n° de SDD est gras et à l'encre stylo.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sheet-On-Ground Rule",
+        "body": "Une seule ombre, celle de la feuille. Les états (survol, sélection) se marquent par un lavis ou un fond plein, jamais par une ombre supplémentaire.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** tracer le temps comme une pancarte : jours en colonnes, passages en points reliés à l'encre stylo.",
+      "**Do** mettre le n° de SDD en index, gras, tabulaire, encre stylo.",
+      "**Do** accompagner chaque couleur de difficulté de son libellé.",
+      "**Do** réserver l'encre du jour à la date présente et à ce qui est prévu pour elle.",
+      "**Do** donner aux vues de travail larges des volets plein écran qui défilent indépendamment, et revenir à liste-puis-détail sous 1100px.",
+      "**Do** marquer la sélection par un fond plein framboise et le survol par le lavis stylo."
+    ],
+    "donts": [
+      "**Don't** construire des tableaux de bord en cartes de statistiques ; les indicateurs tiennent dans une seule bande à filets.",
+      "**Don't** ajouter une deuxième famille de caractères ni une police chargée par le réseau.",
+      "**Don't** utiliser le vert, l'orange ou le rouge hors du code de difficulté (seule exception : rouge pour erreur et suppression).",
+      "**Don't** marquer l'état par un liseré latéral coloré ou par l'atténuation des lignes ; utiliser lavis, fond plein ou barré.",
+      "**Don't** empiler des ombres : une seule ombre de feuille."
+    ]
+  }
+}
