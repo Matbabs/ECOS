@@ -102,3 +102,20 @@ test('export/import aller-retour', () => {
   assert.deepEqual(back.state, s);
   assert.deepEqual(back.files, files);
 });
+
+test('import rejette les champs null (review I2)', () => {
+  const bad = { app: 'ecos', version: 1, state: { version: 1, sdd: null, agenda: { objectif: 1, examen: null, jours: null }, gestes: null, fiches: [] } };
+  assert.throws(() => L.importState(JSON.stringify(bad)), /Sauvegarde invalide/);
+});
+
+test('import rejette un fichier joint sans base64 (review I2)', () => {
+  const s = L.emptyState();
+  assert.throws(() => L.importState(L.exportState(s, [{ id: 'f1', nom: 'a.pdf', type: 'application/pdf' }])), /Sauvegarde invalide/);
+  assert.throws(() => L.importState(L.exportState(s, [{ id: 'f1', nom: 'a.pdf', type: 'x', base64: '%%%' }])), /Sauvegarde invalide/);
+});
+
+test('autoPlan plafonne l’horizon à 365 jours (review I3)', () => {
+  const s = L.emptyState(); s.agenda.objectif = 1; s.agenda.examen = '2207-01-01';
+  L.autoPlan(sdd(1), s, '2026-12-13');
+  assert.equal(Object.keys(s.agenda.jours).length, 365);
+});

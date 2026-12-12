@@ -17,7 +17,21 @@
   const link = l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`;
   const options = (list, sel, empty) => `<option value="">${empty}</option>` +
     list.map(v => `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(v)}</option>`).join('');
-  function save() { S.save(state); }
+  // En cas d'échec (stockage plein), on prévient et on revient au dernier état enregistré.
+  function save() {
+    try { S.save(state); return true; } catch (e) {
+      console.error('[ecos] enregistrement impossible', e);
+      alert('Impossible d’enregistrer : le stockage du navigateur est plein. Fais « Sauvegarder », puis supprime des fichiers joints volumineux.');
+      state = S.load();
+      return false;
+    }
+  }
+  const validDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v) && v >= '2000-01-01' && v <= '2100-12-31';
+  // Abandon d'un brouillon de fiche : les fichiers ajoutés pendant l'édition ne doivent pas rester orphelins.
+  function discardDraft() {
+    if (ui.edit) [...ui.edit.fichiers, ...ui.edit.removed].filter(x => x.nouveau).forEach(x => S.deleteFile(x.id));
+    ui.edit = null;
+  }
 
   // Mise en forme légère des fiches : # titre, - puce, **gras** (après échappement).
   function miniMd(text) {
@@ -229,7 +243,16 @@
     if (focus) { const el = app.querySelector(`[data-ui="${focus}"]`); if (el) { el.focus(); if (el.setSelectionRange) el.setSelectionRange(el.value.length, el.value.length); } }
     if (tab === 'fiches' && arg) { const el = document.getElementById('fiche-' + arg); if (el) el.scrollIntoView(); }
   }
-  window.addEventListener('hashchange', () => { ui.edit = null; render(); window.scrollTo(0, 0); });
+  let lastHash = location.hash;
+  window.addEventListener('hashchange', () => {
+    if (ui.edit && !confirm('Abandonner la fiche en cours ? Le texte non enregistré sera perdu.')) {
+      history.replaceState(null, '', lastHash || '#fiches');
+      return;
+    }
+    discardDraft();
+    lastHash = location.hash;
+    render(); window.scrollTo(0, 0);
+  });
 
   // --- actions -----------------------------------------------------------------
   function parseSdd(raw) {
@@ -253,8 +276,17 @@
     let parsed;
     try { parsed = L.importState(await file.text()); } catch (e) { alert(e.message + ' : ce fichier n’est pas une sauvegarde de ce site. Rien n’a été modifié.'); return; }
     if (!confirm('Remplacer toutes les données actuelles par cette sauvegarde ?')) return;
-    await S.replaceFiles(parsed.files.map(f => ({ id: f.id, nom: f.nom, type: f.type, blob: b64ToBlob(f.base64, f.type) })));
-    state = parsed.state; save(); render();
+    try {
+      const files = parsed.files.map(f => ({ id: f.id, nom: f.nom, type: f.type, blob: b64ToBlob(f.base64, f.type) }));
+      state = parsed.state;
+      if (!save()) return render(); // état précédent conservé, fichiers non touchés
+      await S.replaceFiles(files);
+    } catch (e) {
+      console.error('[ecos] restauration', e);
+      alert('La restauration a échoué : ' + e.message);
+      return render();
+    }
+    render();
     alert('Sauvegarde restaurée.');
   }
 
@@ -272,7 +304,7 @@
       case 'remove': a.jours[el.dataset.d].splice(Number(el.dataset.i), 1); break;
       case 'new-fiche': ui.edit = { id: null, titre: '', matiere: ui.ficheMatiere, texte: '', liens: [], fichiers: [], sdd: [], removed: [] }; break;
       case 'edit-fiche': { const f = state.fiches.find(x => x.id === el.dataset.id); ui.edit = { ...structuredClone(f), removed: [] }; break; }
-      case 'cancel-fiche': ui.edit = null; break;
+      case 'cancel-fiche': discardDraft(); break;
       case 'add-lien': {
         syncForm();
         const f = app.querySelector('form.fiche-form'), url = f.elements.lienUrl.value.trim();
@@ -304,10 +336,10 @@
     switch (action) {
       case 'import': if (el.files[0]) await doImport(el.files[0]); el.value = ''; return;
       case 'objectif': a.objectif = Math.max(0, Number(el.value) || 0); break;
-      case 'examen': a.examen = el.value || null; break;
+      case 'examen': if (el.value && !validDate(el.value)) return; a.examen = el.value || null; break;
       case 'check': L.checkPlanned(state, el.dataset.d, Number(el.dataset.n), el.checked); break;
       case 'move': {
-        if (!el.value) return;
+        if (!validDate(el.value)) return;
         const [item] = a.jours[el.dataset.d].splice(Number(el.dataset.i), 1);
         (a.jours[el.value] = a.jours[el.value] || []).push(item); break;
       }

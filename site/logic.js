@@ -54,7 +54,8 @@
 
   function autoPlan(data, state, todayISO) {
     const { objectif, examen, jours } = state.agenda;
-    const end = examen || addDays(todayISO, 59);
+    const cap = addDays(todayISO, 364); // une date d'examen mal tapée (2207) ne doit pas saturer le stockage
+    const end = examen ? (examen < cap ? examen : cap) : addDays(todayISO, 59);
     if (!(objectif > 0) || !data.sdd.length || end < todayISO) return state;
     // Les SDD déjà planifiées à venir passent en fin de premier tour.
     const planned = new Set();
@@ -91,10 +92,14 @@
     let o;
     try { o = JSON.parse(text); } catch { throw new Error('Sauvegarde invalide'); }
     const s = o && o.state;
-    const ok = o && o.app === 'ecos' && o.version === 1 && s && typeof s.sdd === 'object' && s.agenda &&
-      typeof s.agenda.jours === 'object' && typeof s.gestes === 'object' && Array.isArray(s.fiches);
+    const obj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+    const files = o && o.files === undefined ? [] : o && o.files;
+    const okFile = f => obj(f) && typeof f.id === 'string' && typeof f.nom === 'string' &&
+      typeof f.base64 === 'string' && /^[A-Za-z0-9+/]*={0,2}$/.test(f.base64);
+    const ok = obj(o) && o.app === 'ecos' && o.version === 1 && obj(s) && obj(s.sdd) && obj(s.agenda) &&
+      obj(s.agenda.jours) && obj(s.gestes) && Array.isArray(s.fiches) && Array.isArray(files) && files.every(okFile);
     if (!ok) throw new Error('Sauvegarde invalide');
-    return { state: s, files: Array.isArray(o.files) ? o.files : [] };
+    return { state: s, files };
   }
 
   const api = { emptyState, statut, addPassage, undoPassage, setDifficulte, addDays, stats, autoPlan,
