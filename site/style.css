@@ -1,4 +1,4 @@
-/* Pancarte — feuille de surveillance, en rose. Plein écran : les vues de travail occupent toute la hauteur. */
+/* Rosette — révisions ECOS, en rose ; la pancarte (feuille de surveillance) en est la signature. Plein écran : les vues de travail occupent toute la hauteur. */
 @font-face { font-family: "Atkinson Hyperlegible"; src: url(fonts/atkinson-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Atkinson Hyperlegible"; src: url(fonts/atkinson-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
 

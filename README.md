@@ -1,4 +1,4 @@
-# ECOS — site de révision
+# Rosette — révisions ECOS
 
 Toutes les ressources ECOS au même endroit : les 356 SDD par matière et par famille avec leurs entraînements (Tutorat CREPE, banques nationales validées médecins et étudiants), le suivi de progression, l'agenda, les fiches perso, les gestes ICAP et les annales CCB.
 

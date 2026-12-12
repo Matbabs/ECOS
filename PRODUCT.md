@@ -34,7 +34,7 @@ Un outil personnel construit autour de son propre tableur (familles, matières) 
 
 ## Brand Commitments
 
-Nom : au choix du designer (le site s'appelait « ECOS »).
+Nom : **Rosette** (rosette du léopard, cocarde de réussite) ; le graphique des 14 derniers jours garde le nom de « pancarte ». Le site s'appelait « ECOS », puis « Pancarte ».
 
 ## Evidence on Hand
 
