@@ -52,7 +52,9 @@
     });
   }
 
-  function autoPlan(data, state, todayISO) {
+  // Remplit l'agenda d'aujourd'hui à la fin (examen, sinon 60 jours) avec la file de priorité.
+  // topUp=false : seuls les jours vides sont remplis. topUp=true : chaque jour est complété jusqu'à l'objectif.
+  function fill(data, state, todayISO, topUp) {
     const { objectif, examen, jours } = state.agenda;
     const cap = addDays(todayISO, 364); // une date d'examen mal tapée (2207) ne doit pas saturer le stockage
     const end = examen ? (examen < cap ? examen : cap) : addDays(todayISO, 59);
@@ -65,12 +67,31 @@
     const perDay = Math.min(objectif, order.length);
     let i = 0;
     for (let d = todayISO; d <= end; d = addDays(d, 1)) {
-      if (jours[d] && jours[d].length) continue;
-      jours[d] = [];
-      for (let k = 0; k < perDay; k++) jours[d].push({ n: order[i++ % order.length], fait: false });
+      const day = jours[d] || [];
+      if (day.length && !topUp) continue;
+      const taken = new Set(day.map(x => x.n));
+      for (let tries = 0; day.length < perDay && tries < order.length; tries++) {
+        const n = order[i++ % order.length];
+        if (!taken.has(n)) { day.push({ n, fait: false }); taken.add(n); }
+      }
+      if (day.length) jours[d] = day;
     }
     return state;
   }
+  const autoPlan = (data, state, todayISO) => fill(data, state, todayISO, false);
+
+  // Vide l'agenda à partir d'aujourd'hui : le passé et les SDD cochées (liées aux passages) restent.
+  function clearAgenda(state, todayISO) {
+    const { jours } = state.agenda;
+    for (const d of Object.keys(jours)) {
+      if (d < todayISO) continue;
+      jours[d] = jours[d].filter(x => x.fait);
+      if (!jours[d].length) delete jours[d];
+    }
+    return state;
+  }
+  // Vide puis recharge selon la priorité actuelle (jamais → difficile → moyen → facile).
+  const replan = (data, state, todayISO) => fill(data, clearAgenda(state, todayISO), todayISO, true);
 
   function checkPlanned(state, dateISO, n, fait) {
     const item = (state.agenda.jours[dateISO] || []).find(x => x.n === n);
@@ -103,7 +124,7 @@
   }
 
   const api = { emptyState, statut, addPassage, undoPassage, setDifficulte, addDays, stats, autoPlan,
-    checkPlanned, exportState, importState };
+    clearAgenda, replan, checkPlanned, exportState, importState };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ECOS_LOGIC = api;
 })(this);

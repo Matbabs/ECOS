@@ -119,3 +119,28 @@ test('autoPlan plafonne l’horizon à 365 jours (review I3)', () => {
   L.autoPlan(sdd(1), s, '2026-12-13');
   assert.equal(Object.keys(s.agenda.jours).length, 365);
 });
+
+test('clearAgenda : retire le non-fait à partir d’aujourd’hui, garde le passé et le fait', () => {
+  const s = L.emptyState();
+  s.agenda.jours['2026-12-12'] = [{ n: 1, fait: false }];
+  s.agenda.jours['2026-12-13'] = [{ n: 2, fait: true }, { n: 3, fait: false }];
+  s.agenda.jours['2026-12-14'] = [{ n: 4, fait: false }];
+  L.clearAgenda(s, '2026-12-13');
+  assert.deepEqual(s.agenda.jours, {
+    '2026-12-12': [{ n: 1, fait: false }],
+    '2026-12-13': [{ n: 2, fait: true }],
+  });
+});
+
+test('replan : vide puis recharge par priorité, complète aujourd’hui sans redonner ce qui est fait', () => {
+  const s = L.emptyState(); s.agenda.objectif = 2; s.agenda.examen = '2026-12-14';
+  L.addPassage(s, 1, '2026-12-01'); L.setDifficulte(s, 1, 'facile');
+  L.addPassage(s, 2, '2026-12-01'); L.setDifficulte(s, 2, 'difficile');
+  s.agenda.jours['2026-12-13'] = [{ n: 3, fait: true }, { n: 1, fait: false }];
+  L.addPassage(s, 3, '2026-12-13');
+  s.agenda.jours['2026-12-14'] = [{ n: 1, fait: false }, { n: 2, fait: false }];
+  L.replan(sdd(1, 2, 3, 4), s, '2026-12-13');
+  // file : 4 (jamais) → 2 (difficile) → 3 (moyen, vu aujourd'hui) → 1 (facile)
+  assert.deepEqual(s.agenda.jours['2026-12-13'], [{ n: 3, fait: true }, { n: 4, fait: false }]);
+  assert.deepEqual(s.agenda.jours['2026-12-14'].map(x => x.n), [2, 3]);
+});
